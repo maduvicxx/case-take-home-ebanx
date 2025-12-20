@@ -1,8 +1,7 @@
 from app.data import data
 from app.eventType import Event
-from fastapi import Response
 
-class AccountService:
+class accountService:
     @staticmethod
     def reset():
         data.clear()

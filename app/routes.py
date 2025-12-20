@@ -1,43 +1,18 @@
-from fastapi import APIRouter, Response
-from app.data import data
+from fastapi import APIRouter
 from app.eventType import Event
-from app.services import AccountService
+from app.controller import accountController
 
 router = APIRouter()
 
 @router.post("/reset")
 def reset():
-    AccountService.reset()
-    return Response(content="OK", status_code = 200)
+    return accountController.reset()
 
 @router.get("/balance")
 def getBalance(account_id: int):
-    
-    account = AccountService.getBalance(account_id)
-
-    if not account:
-        return Response(content="0", status_code = 404)
-    
-    return account["balance"]
+    return accountController.getBalance(account_id)
 
 @router.post("/event", status_code = 201)
 def handleTransactionType(event: Event):
-
-    if event.type == "deposit":
-        return AccountService.deposit(event)
-        
-    if event.type == "withdraw":
-        result = AccountService.withdraw(event)
-
-        if not result:
-            return Response(content="0", status_code=404)
-        
-        return result
-
-    if event.type == "transfer":
-        result = AccountService.transfer(event)
-
-        if not result:
-            return Response(content="0", status_code=404)
-        
-        return result
+    return accountController.handleEvent(event)
+    
