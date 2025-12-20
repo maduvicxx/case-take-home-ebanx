@@ -24,6 +24,7 @@ def get_balance(account_id: int):
 def handleTransactionType(event: Event):
 
     if event.type == "deposit":
+
         if event.destination not in data:
             data[event.destination] = {"id": event.destination, "balance": event.amount}
 
@@ -33,6 +34,13 @@ def handleTransactionType(event: Event):
         return {"destination": data[event.destination]}
 
 
-    # if type == "withdraw":
+    if event.type == "withdraw":
+
+        if event.origin not in data:
+            return Response(content="0", status_code=404, media_type="application/json")
+
+        else:
+            data[event.origin]["balance"] -= event.amount
+        return {"origin": data[event.origin]}
 
     # if type == "transfer":
