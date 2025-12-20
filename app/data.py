@@ -1,3 +1,1 @@
-data = {
-    100: { "balance": 0}
-}
+data = {}
