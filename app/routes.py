@@ -1,24 +1,19 @@
 from fastapi import APIRouter, Response
 from app.data import data
-from pydantic import BaseModel
+from app.eventType import Event
+from app.services import AccountService
 
 router = APIRouter()
 
-class Event(BaseModel):
-    type: str
-    origin: str | None = None
-    destination: str | None = None
-    amount: int
-
-
 @router.post("/reset")
 def reset():
-    data.clear()
+    AccountService.reset()
     return Response(content="OK", status_code = 200)
 
 @router.get("/balance")
-def get_balance(account_id: int):
-    account = data.get(str(account_id))
+def getBalance(account_id: int):
+    
+    account = AccountService.getBalance(account_id)
 
     if not account:
         return Response(content="0", status_code = 404)
@@ -29,36 +24,20 @@ def get_balance(account_id: int):
 def handleTransactionType(event: Event):
 
     if event.type == "deposit":
-
-        if event.destination not in data:
-            data[event.destination] = {"id": event.destination, "balance": event.amount}
-
-        else:
-            data[event.destination]["balance"] += event.amount
-
-        return {"destination": data[event.destination]}
-
+        return AccountService.deposit(event)
+        
     if event.type == "withdraw":
+        result = AccountService.withdraw(event)
 
-        if event.origin not in data:
+        if not result:
             return Response(content="0", status_code=404)
-
-        else:
-            data[event.origin]["balance"] -= event.amount
-
-        return {"origin": data[event.origin]}
+        
+        return result
 
     if event.type == "transfer":
-        originId = str(event.origin)
-        destinationId = str(event.destination)
+        result = AccountService.transfer(event)
 
-        if originId not in data:
+        if not result:
             return Response(content="0", status_code=404)
-
-        if destinationId not in data:
-            data[destinationId] = {"id": destinationId, "balance": 0}
         
-        data[destinationId]["balance"] += event.amount
-        data[originId]["balance"] -=event.amount
-
-        return {"origin": data[originId], "destination": data[destinationId]}
+        return result
