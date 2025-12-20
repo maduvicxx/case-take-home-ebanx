@@ -1,13 +1,13 @@
-from app.data import data
-from app.eventType import Event
+from app.database.data import data
+from app.models.event import Event
 
-class accountService:
+class AccountService:
     @staticmethod
     def reset():
         data.clear()
     
     @staticmethod
-    def getBalance(id: int):
+    def get_balance(id: int):
         account = data.get(str(id))
         
         return account
@@ -33,16 +33,16 @@ class accountService:
     
     @staticmethod
     def transfer(event: Event):
-        originId = str(event.origin)
-        destinationId = str(event.destination)
+        origin_id = str(event.origin)
+        destination_id = str(event.destination)
 
-        if originId not in data:
+        if origin_id not in data:
             return None
 
-        if destinationId not in data:
-            data[destinationId] = {"id": destinationId, "balance": 0}
+        if destination_id not in data:
+            data[destination_id] = {"id": destination_id, "balance": 0}
         
-        data[destinationId]["balance"] += event.amount
-        data[originId]["balance"] -=event.amount
+        data[destination_id]["balance"] += event.amount
+        data[origin_id]["balance"] -=event.amount
 
-        return {"origin": data[originId], "destination": data[destinationId]}
+        return {"origin": data[origin_id], "destination": data[destination_id]}

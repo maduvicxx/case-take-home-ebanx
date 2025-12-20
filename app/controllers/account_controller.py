@@ -1,17 +1,17 @@
 from fastapi import Response
-from app.eventType import Event
-from app.services import accountService
+from app.models.event import Event
+from app.services.account_services import AccountService
 
-class accountController:
+class AccountController:
     @staticmethod
     def reset():
-        accountService.reset()
+        AccountService.reset()
         
         return Response(content="OK", status_code=200)
 
     @staticmethod
-    def getBalance(account_id: int):
-        account = accountService.getBalance(account_id)
+    def get_balance(account_id: int):
+        account = AccountService.get_balance(account_id)
         
         if not account:
             return Response(content="0", status_code=404)
@@ -19,12 +19,12 @@ class accountController:
         return account["balance"]
 
     @staticmethod
-    def handleEvent(event: Event):
+    def handle_event(event: Event):
         if event.type == "deposit":
-            return accountService.deposit(event)
+            return AccountService.deposit(event)
             
         if event.type == "withdraw":
-            result = accountService.withdraw(event)
+            result = AccountService.withdraw(event)
             
             if not result:
                 return Response(content="0", status_code=404)
@@ -32,7 +32,7 @@ class accountController:
             return result
 
         if event.type == "transfer":
-            result = accountService.transfer(event)
+            result = AccountService.transfer(event)
             
             if not result:
                 return Response(content="0", status_code=404)
