@@ -11,9 +11,10 @@ class AccountService:
         account = data.get(str(id))
         
         return account
-        
+    
     @staticmethod
     def deposit(event: Event):
+        
         if event.destination not in data:
             data[event.destination] = {"id": event.destination, "balance": event.amount}
             
@@ -38,7 +39,7 @@ class AccountService:
 
         if origin_id not in data:
             return None
-
+        
         if destination_id not in data:
             data[destination_id] = {"id": destination_id, "balance": 0}
         
